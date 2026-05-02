@@ -25,19 +25,24 @@ namespace RestoreMonarchy.SellDoor.Models
 
                 if (AssetId == null)
                 {
-                    BarricadeDrop drop = BarricadeManager.FindBarricadeByRootTransform(Transform);
-                    if (drop != null)
+                    NetId netId = NetIdRegistry.GetTransformNetId(Transform);
+                    if (netId != NetId.INVALID)
                     {
-                        AssetId = drop.asset.GUID;
-                        AssetName = drop.asset.itemName;
-                    }
-                    else
-                    {
-                        StructureDrop structureDrop = StructureManager.FindStructureByRootTransform(Transform);
+                        netId.id--;
+                        BarricadeDrop drop = NetIdRegistry.Get<BarricadeDrop>(netId);
                         if (drop != null)
                         {
-                            AssetId = structureDrop.asset.GUID;
-                            AssetName = structureDrop.asset.itemName;
+                            AssetId = drop.asset.GUID;
+                            AssetName = drop.asset.itemName;
+                        }
+                        else
+                        {
+                            StructureDrop structureDrop = NetIdRegistry.Get<StructureDrop>(netId);
+                            if (structureDrop != null)
+                            {
+                                AssetId = structureDrop.asset.GUID;
+                                AssetName = structureDrop.asset.itemName;
+                            }
                         }
                     }
                 }
