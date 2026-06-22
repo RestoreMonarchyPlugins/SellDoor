@@ -63,7 +63,7 @@ namespace RestoreMonarchy.SellDoor.Commands
 
             ThreadHelper.RunAsynchronously(() =>
             {
-                decimal balance = UconomyHelper.GetBalance(player.Id);
+                long balance = UconomyHelper.GetBalance(player.Id);
 
                 if (balance < door.Price)
                 {
@@ -71,11 +71,11 @@ namespace RestoreMonarchy.SellDoor.Commands
                     return;
                 }
 
-                UconomyHelper.IncreaseBalance(player.Id, -door.Price);
+                UconomyHelper.IncreaseBalance(player.Id, -(long)door.Price);
 
                 if (!string.IsNullOrEmpty(door.OwnerId))
                 {
-                    UconomyHelper.IncreaseBalance(door.OwnerId, door.Price);
+                    UconomyHelper.IncreaseBalance(player.Id, -(long)door.Price);
                 }
 
                 ThreadHelper.RunSynchronously(() =>
@@ -87,7 +87,7 @@ namespace RestoreMonarchy.SellDoor.Commands
                     {
                         successCallback();
                     }
-                });                
+                });
             });
         }
 
