@@ -1,32 +1,47 @@
-﻿using Rocket.Core;
+using Rocket.Unturned.Player;
+using SDG.Unturned;
+using Steamworks;
+using System;
+using System.Reflection;
+using Logger = Rocket.Core.Logging.Logger;
 
 namespace RestoreMonarchy.SellDoor.Helpers
 {
     internal static class UconomyHelper
     {
+        private static readonly FieldInfo ExperienceField =
+            typeof(PlayerSkills).GetField("_experience", BindingFlags.Instance | BindingFlags.NonPublic);
+
         internal static bool IsUconomyInstalled()
         {
-            return R.Plugins.GetPlugin("Uconomy") != null;
+            return true;
         }
 
-        internal static decimal IncreaseBalance(string playerId, decimal amount)
+        internal static long IncreaseBalance(string playerId, long amount)
         {
-            if (!IsUconomyInstalled())
-            {
-                throw new System.Exception("Uconomy plugin is not installed on this server.");
-            }
+            UnturnedPlayer player = UnturnedPlayer.FromCSteamID(new CSteamID(ulong.Parse(playerId)));
+            if (player == null) return 0;
 
-            return fr34kyn01535.Uconomy.Uconomy.Instance.Database.IncreaseBalance(playerId, amount);
+            PlayerSkills skills = player.Player.skills;
+
+            uint currentXp = skills.experience;
+
+            long newXpLong = (long)currentXp + amount;
+            if (newXpLong < 0) newXpLong = 0;
+            if (newXpLong > uint.MaxValue) newXpLong = uint.MaxValue;
+            uint newXp = (uint)newXpLong;
+
+            skills.ServerSetExperience(newXp);
+
+            return newXp;
         }
 
-        internal static decimal GetBalance(string playerId)
+        internal static long GetBalance(string playerId)
         {
-            if (!IsUconomyInstalled())
-            {
-                throw new System.Exception("Uconomy plugin is not installed on this server.");
-            }
+            UnturnedPlayer player = UnturnedPlayer.FromCSteamID(new CSteamID(ulong.Parse(playerId)));
+            if (player == null) return 0;
 
-            return fr34kyn01535.Uconomy.Uconomy.Instance.Database.GetBalance(playerId);
+            return player.Player.skills.experience;
         }
     }
 }
